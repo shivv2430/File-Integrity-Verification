@@ -1,7 +1,8 @@
 {
   "name": "file-integrity-verification",
   "version": "1.0.0",
-  "description": "",
+  "description": "A beginner-friendly File Integrity Verification web app using Node.js, Express, HTML, CSS, and SHA-256 hashing with automatic original-vs-uploaded file comparison. Live demo: https://verify-khaki-seven.vercel.app/",
+  "homepage": "https://verify-khaki-seven.vercel.app/",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
