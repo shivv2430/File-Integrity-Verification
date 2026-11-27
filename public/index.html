@@ -1,102 +1,870 @@
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>File Integrity Checker</title>
-
+    <title>File Integrity Verification | SHA-256</title>
     <style>
+        :root {
+            --bg-gradient: linear-gradient(145deg, #f8fafc 0%, #e0e7ff 50%, #f1f5f9 100%);
+            --bg-card: #ffffff;
+            --bg-muted: #f8fafc;
+            --border-color: #cbd5e1;
+            --border-subtle: #e2e8f0;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --save: #0f766e;
+            --save-hover: #115e59;
+            --verify: #4338ca;
+            --verify-hover: #3730a3;
+            --success: #15803d;
+            --success-bg: #f0fdf4;
+            --success-border: #86efac;
+            --danger: #b91c1c;
+            --danger-bg: #fef2f2;
+            --danger-border: #fca5a5;
+            --warning: #b45309;
+            --warning-bg: #fffbeb;
+            --warning-border: #fcd34d;
+            --info: #1e40af;
+            --info-bg: #eff6ff;
+            --info-border: #bfdbfe;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
         body {
-            font-family: Arial, sans-serif;
-            background: #f1f5f9;
-            text-align: center;
-            padding: 50px 15px;
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            margin: 0;
+            min-height: 100vh;
+            padding: 36px 16px;
+            line-height: 1.5;
         }
 
         .container {
-            background: white;
-            max-width: 600px;
-            margin: auto;
-            padding: 30px;
+            background: var(--bg-card);
+            max-width: 760px;
+            margin: 0 auto;
+            padding: 36px 32px;
+            border-radius: 18px;
+            border: 1px solid rgba(203, 213, 225, 0.7);
+            box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .container::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, #2563eb, #0f766e, #4338ca);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 28px;
+        }
+
+        .brand-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #eff6ff;
+            color: #1e40af;
+            border: 1px solid #bfdbfe;
+            padding: 6px 14px;
+            border-radius: 999px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+        }
+
+        .brand-badge svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        h1 {
+            color: #0f172a;
+            margin: 0 0 6px;
+            font-size: 1.9rem;
+            letter-spacing: -0.02em;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin: 0;
+            font-size: 0.98rem;
+        }
+
+        .visually-hidden:where(:not(:focus-within, :active)) {
+            position: absolute !important;
+            clip-path: inset(50%) !important;
+            overflow: hidden !important;
+            width: 1px !important;
+            height: 1px !important;
+            margin: -1px !important;
+            padding: 0 !important;
+            border: 0 !important;
+            white-space: nowrap !important;
+        }
+
+        .upload-box {
+            display: block;
+            background: var(--bg-muted);
+            border: 2px dashed var(--border-color);
+            border-radius: 14px;
+            padding: 28px 20px;
+            text-align: center;
+            margin-bottom: 22px;
+            cursor: pointer;
+            transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+        }
+
+        .upload-box:hover,
+        .upload-box.is-dragover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .upload-box:focus-within {
+            outline: 3px solid var(--primary);
+            outline-offset: 3px;
+        }
+
+        .upload-icon {
+            width: 44px;
+            height: 44px;
+            margin: 0 auto 10px;
+            display: grid;
+            place-items: center;
+            background: #dbeafe;
+            color: #1d4ed8;
             border-radius: 12px;
         }
 
-        h1 { color: #1e3a8a; }
-
-        input { margin: 20px; }
-
-        button {
-            background: #2563eb;
-            color: white;
-            padding: 12px 20px;
-            border: none;
-            border-radius: 6px;
-            cursor: pointer;
+        .upload-icon svg {
+            width: 24px;
+            height: 24px;
         }
 
-        #result {
-            margin-top: 20px;
+        .upload-title {
+            display: block;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--text-main);
+            margin-bottom: 4px;
+        }
+
+        .upload-hint {
+            color: var(--text-muted);
+            font-size: 0.88rem;
+            margin: 0;
+        }
+
+        .selected-file-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 14px;
+            padding: 6px 14px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 999px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text-main);
+            box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+        }
+
+        .selected-file-pill[hidden] {
+            display: none;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        button {
+            font-family: inherit;
+            font-size: 0.94rem;
+            font-weight: 600;
+            padding: 12px 16px;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            min-height: 46px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: background-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+        }
+
+        button svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        button:hover {
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+        }
+
+        button:active {
+            transform: translateY(1px);
+        }
+
+        button:focus-visible {
+            outline: 3px solid #1d4ed8;
+            outline-offset: 2px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-hover);
+        }
+
+        .btn-save {
+            background: var(--save);
+            color: #ffffff;
+        }
+
+        .btn-save:hover {
+            background: var(--save-hover);
+        }
+
+        .btn-verify {
+            background: var(--verify);
+            color: #ffffff;
+        }
+
+        .btn-verify:hover {
+            background: var(--verify-hover);
+        }
+
+        .result-section:empty {
+            display: none;
+        }
+
+        .result-section {
+            border-top: 1px solid var(--border-subtle);
+            padding-top: 22px;
+            margin-bottom: 24px;
+        }
+
+        .status-banner {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 16px 18px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            margin-bottom: 16px;
+        }
+
+        .status-icon {
+            width: 24px;
+            height: 24px;
+            flex-shrink: 0;
+            margin-top: 2px;
+        }
+
+        .status-title {
+            font-weight: 700;
+            font-size: 1.08rem;
+            margin: 0;
+        }
+
+        .status-desc {
+            font-size: 0.88rem;
+            margin: 2px 0 0;
+            opacity: 0.9;
+        }
+
+        .status-unchanged {
+            background: var(--success-bg);
+            color: var(--success);
+            border-color: var(--success-border);
+        }
+
+        .status-modified {
+            background: var(--danger-bg);
+            color: var(--danger);
+            border-color: var(--danger-border);
+        }
+
+        .status-warning {
+            background: var(--warning-bg);
+            color: var(--warning);
+            border-color: var(--warning-border);
+        }
+
+        .status-info {
+            background: var(--info-bg);
+            color: var(--info);
+            border-color: var(--info-border);
+        }
+
+        .details-card {
+            background: var(--bg-muted);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 18px;
+        }
+
+        .details-card h2 {
+            margin: 0 0 14px;
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .meta-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 10px;
+            margin-bottom: 14px;
+        }
+
+        .meta-item {
+            background: #ffffff;
+            border: 1px solid var(--border-subtle);
+            border-radius: 8px;
+            padding: 10px 12px;
+        }
+
+        .meta-label {
+            display: block;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            color: var(--text-muted);
+        }
+
+        .meta-value {
+            display: block;
+            font-size: 0.94rem;
+            font-weight: 600;
+            color: var(--text-main);
             overflow-wrap: anywhere;
+        }
+
+        .hash-block {
+            margin-top: 12px;
+        }
+
+        .hash-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .hash-label {
+            font-weight: 600;
+            font-size: 0.86rem;
+            color: var(--text-muted);
+        }
+
+        .copy-btn {
+            background: #ffffff;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 4px 10px;
+            min-height: 28px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+
+        .copy-btn:hover {
+            background: #f1f5f9;
+            color: var(--text-main);
+            box-shadow: none;
+        }
+
+        .hash-value {
+            display: block;
+            background: #ffffff;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 14px;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: 0.85rem;
+            overflow-wrap: anywhere;
+            color: var(--text-main);
+        }
+
+        .how-it-works {
+            padding-top: 20px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        .how-it-works h2 {
+            font-size: 1rem;
+            color: var(--text-main);
+            margin: 0 0 12px;
+        }
+
+        .steps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 12px;
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .step-card {
+            background: var(--bg-muted);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 14px;
+            font-size: 0.88rem;
+            color: var(--text-muted);
+        }
+
+        .step-number {
+            display: inline-grid;
+            place-items: center;
+            width: 24px;
+            height: 24px;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #1e40af;
+            font-weight: 700;
+            font-size: 0.8rem;
+            margin-bottom: 8px;
+        }
+
+        .step-card strong {
+            color: var(--text-main);
+        }
+
+        @media (max-width: 540px) {
+            .container {
+                padding: 24px 18px;
+            }
         }
     </style>
 </head>
-
 <body>
-<div class="container">
+    <main class="container">
+        <header>
+            <div class="brand-badge">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+                SHA-256 Integrity Suite
+            </div>
+            <h1>File Integrity Verification</h1>
+            <p class="subtitle">Detect unauthorized file modifications automatically using cryptographic hashes</p>
+        </header>
 
-    <h1>File Integrity Verification</h1>
-    <p>Cybersecurity Project using SHA-256</p>
+        <label class="upload-box" id="dropZone" for="fileInput">
+            <span class="upload-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                </svg>
+            </span>
+            <span class="upload-title">Upload or Drop Your File</span>
+            <p id="fileHint" class="upload-hint">Select any file to generate its SHA-256 hash, save it as original, or verify its integrity.</p>
+            <span id="selectedFilePill" class="selected-file-pill" hidden></span>
+            <input type="file" id="fileInput" class="visually-hidden" aria-describedby="fileHint">
+        </label>
 
-    <h3>Upload Your File</h3>
+        <div class="actions">
+            <button type="button" id="generateBtn" class="btn-primary">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="4" y="4" width="16" height="16" rx="2"/>
+                    <path d="M9 9h6v6H9z"/>
+                </svg>
+                Generate SHA-256 Hash
+            </button>
+            <button type="button" id="saveOriginalBtn" class="btn-save">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                    <polyline points="17 21 17 13 7 13 7 21"/>
+                    <polyline points="7 3 7 8 15 8"/>
+                </svg>
+                Save as Original
+            </button>
+            <button type="button" id="verifyBtn" class="btn-verify">
+                <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+                    <path d="m9 12 2 2 4-4"/>
+                </svg>
+                Verify File
+            </button>
+        </div>
 
-    <input type="file" id="fileInput">
+        <section id="result" class="result-section" aria-live="polite"></section>
 
-    <br>
+        <section class="how-it-works">
+            <h2>How Automatic Verification Works</h2>
+            <ol class="steps-grid">
+                <li class="step-card">
+                    <span class="step-number">1</span>
+                    <div>Select a file and click <strong>Save as Original</strong> to store its SHA-256 hash securely on the server.</div>
+                </li>
+                <li class="step-card">
+                    <span class="step-number">2</span>
+                    <div>Upload the file again later and click <strong>Verify File</strong> to calculate its new SHA-256 hash.</div>
+                </li>
+                <li class="step-card">
+                    <span class="step-number">3</span>
+                    <div>Both hashes are compared automatically to show whether the file is <strong>Unchanged</strong> or <strong>Modified</strong>.</div>
+                </li>
+            </ol>
+        </section>
+    </main>
 
-    <button onclick="generateHash()">
-        Generate SHA-256 Hash
-    </button>
+    <script>
+        const fileInput = document.getElementById("fileInput");
+        const dropZone = document.getElementById("dropZone");
+        const selectedFilePill = document.getElementById("selectedFilePill");
+        const generateBtn = document.getElementById("generateBtn");
+        const saveOriginalBtn = document.getElementById("saveOriginalBtn");
+        const verifyBtn = document.getElementById("verifyBtn");
+        const resultEl = document.getElementById("result");
 
-    <div id="result"></div>
+        function updateSelectedFilePill(file) {
+            if (!file) {
+                selectedFilePill.hidden = true;
+                selectedFilePill.textContent = "";
+                return;
+            }
+            selectedFilePill.textContent = `${file.name} (${file.size} bytes)`;
+            selectedFilePill.hidden = false;
+        }
 
-</div>
+        fileInput.addEventListener("change", () => {
+            updateSelectedFilePill(fileInput.files[0]);
+        });
 
-<script>
-async function generateHash() {
+        dropZone.addEventListener("dragover", (event) => {
+            event.preventDefault();
+            dropZone.classList.add("is-dragover");
+        });
 
-    const file = document.getElementById("fileInput").files[0];
-    const result = document.getElementById("result");
+        dropZone.addEventListener("dragleave", () => {
+            dropZone.classList.remove("is-dragover");
+        });
 
-    if (!file) {
-        result.innerHTML = "Please select a file first!";
-        return;
-    }
+        dropZone.addEventListener("drop", (event) => {
+            event.preventDefault();
+            dropZone.classList.remove("is-dragover");
+            if (event.dataTransfer.files && event.dataTransfer.files.length > 0) {
+                fileInput.files = event.dataTransfer.files;
+                updateSelectedFilePill(fileInput.files[0]);
+            }
+        });
 
-    const buffer = await file.arrayBuffer();
+        async function calculateSha256(file) {
+            const buffer = await file.arrayBuffer();
+            const hashBuffer = await crypto.subtle.digest("SHA-256", buffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(byte => byte.toString(16).padStart(2, "0")).join("");
+        }
 
-    const hashBuffer = await crypto.subtle.digest(
-        "SHA-256", buffer
-    );
+        function createStatusIcon(type) {
+            const svgNS = "http://www.w3.org/2000/svg";
+            const svg = document.createElementNS(svgNS, "svg");
+            svg.setAttribute("aria-hidden", "true");
+            svg.setAttribute("class", "status-icon");
+            svg.setAttribute("viewBox", "0 0 24 24");
+            svg.setAttribute("fill", "none");
+            svg.setAttribute("stroke", "currentColor");
+            svg.setAttribute("stroke-width", "2.2");
 
-    const hashArray = Array.from(new Uint8Array(hashBuffer));
+            const path = document.createElementNS(svgNS, "path");
+            if (type === "unchanged") {
+                path.setAttribute("d", "M22 11.08V12a10 10 0 1 1-5.93-9.14");
+                const check = document.createElementNS(svgNS, "polyline");
+                check.setAttribute("points", "22 4 12 14.01 9 11.01");
+                svg.appendChild(path);
+                svg.appendChild(check);
+            } else if (type === "modified") {
+                path.setAttribute("d", "M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z");
+                const line1 = document.createElementNS(svgNS, "line");
+                line1.setAttribute("x1", "12");
+                line1.setAttribute("y1", "9");
+                line1.setAttribute("x2", "12");
+                line1.setAttribute("y2", "13");
+                const line2 = document.createElementNS(svgNS, "line");
+                line2.setAttribute("x1", "12");
+                line2.setAttribute("y1", "17");
+                line2.setAttribute("x2", "12.01");
+                line2.setAttribute("y2", "17");
+                svg.appendChild(path);
+                svg.appendChild(line1);
+                svg.appendChild(line2);
+            } else {
+                const circle = document.createElementNS(svgNS, "circle");
+                circle.setAttribute("cx", "12");
+                circle.setAttribute("cy", "12");
+                circle.setAttribute("r", "10");
+                const line1 = document.createElementNS(svgNS, "line");
+                line1.setAttribute("x1", "12");
+                line1.setAttribute("y1", "16");
+                line1.setAttribute("x2", "12");
+                line1.setAttribute("y2", "12");
+                const line2 = document.createElementNS(svgNS, "line");
+                line2.setAttribute("x1", "12");
+                line2.setAttribute("y1", "8");
+                line2.setAttribute("x2", "12.01");
+                line2.setAttribute("y2", "8");
+                svg.appendChild(circle);
+                svg.appendChild(line1);
+                svg.appendChild(line2);
+            }
+            return svg;
+        }
 
-    const hash = hashArray.map(
-        byte => byte.toString(16).padStart(2, "0")
-    ).join("");
+        function showMessage(title, description, statusClass, iconType = "info") {
+            resultEl.replaceChildren();
+            const banner = document.createElement("div");
+            banner.className = `status-banner ${statusClass}`;
+            banner.appendChild(createStatusIcon(iconType));
 
-    result.innerHTML = `
-        <h3>File Details</h3>
-        <p><b>Name:</b> ${file.name}</p>
-        <p><b>Size:</b> ${file.size} bytes</p>
-        <p><b>SHA-256 Hash:</b></p>
-        <p>${hash}</p>
-        <h3 style="color:green">Hash Generated Successfully!</h3>
-    `;
-}
-</script>
+            const textWrap = document.createElement("div");
+            const titleEl = document.createElement("p");
+            titleEl.className = "status-title";
+            titleEl.textContent = title;
+            textWrap.appendChild(titleEl);
 
+            if (description) {
+                const descEl = document.createElement("p");
+                descEl.className = "status-desc";
+                descEl.textContent = description;
+                textWrap.appendChild(descEl);
+            }
+
+            banner.appendChild(textWrap);
+            resultEl.appendChild(banner);
+        }
+
+        function createHashBlock(labelText, hashText, allowCopy = true) {
+            const block = document.createElement("div");
+            block.className = "hash-block";
+
+            const header = document.createElement("div");
+            header.className = "hash-header";
+
+            const label = document.createElement("span");
+            label.className = "hash-label";
+            label.textContent = labelText;
+            header.appendChild(label);
+
+            if (allowCopy && navigator.clipboard) {
+                const copyBtn = document.createElement("button");
+                copyBtn.type = "button";
+                copyBtn.className = "copy-btn";
+                copyBtn.textContent = "Copy";
+                copyBtn.setAttribute("aria-label", `Copy ${labelText}`);
+                copyBtn.addEventListener("click", async () => {
+                    try {
+                        await navigator.clipboard.writeText(hashText);
+                        copyBtn.textContent = "Copied!";
+                        setTimeout(() => { copyBtn.textContent = "Copy"; }, 1500);
+                    } catch {
+                        copyBtn.textContent = "Failed";
+                    }
+                });
+                header.appendChild(copyBtn);
+            }
+
+            const code = document.createElement("code");
+            code.className = "hash-value";
+            code.textContent = hashText;
+
+            block.appendChild(header);
+            block.appendChild(code);
+            return block;
+        }
+
+        function renderDetailsCard(file, hashes) {
+            const card = document.createElement("div");
+            card.className = "details-card";
+
+            const heading = document.createElement("h2");
+            heading.textContent = "File Details & Hash Comparison";
+            card.appendChild(heading);
+
+            const metaGrid = document.createElement("div");
+            metaGrid.className = "meta-grid";
+
+            const nameItem = document.createElement("div");
+            nameItem.className = "meta-item";
+            const nameLabel = document.createElement("span");
+            nameLabel.className = "meta-label";
+            nameLabel.textContent = "File Name";
+            const nameVal = document.createElement("span");
+            nameVal.className = "meta-value";
+            nameVal.textContent = file.name;
+            nameItem.appendChild(nameLabel);
+            nameItem.appendChild(nameVal);
+
+            const sizeItem = document.createElement("div");
+            sizeItem.className = "meta-item";
+            const sizeLabel = document.createElement("span");
+            sizeLabel.className = "meta-label";
+            sizeLabel.textContent = "File Size";
+            const sizeVal = document.createElement("span");
+            sizeVal.className = "meta-value";
+            sizeVal.textContent = `${file.size} bytes`;
+            sizeItem.appendChild(sizeLabel);
+            sizeItem.appendChild(sizeVal);
+
+            metaGrid.appendChild(nameItem);
+            metaGrid.appendChild(sizeItem);
+            card.appendChild(metaGrid);
+
+            for (const item of hashes) {
+                card.appendChild(createHashBlock(item.label, item.value, item.allowCopy !== false));
+            }
+
+            resultEl.appendChild(card);
+        }
+
+        function getSelectedFile() {
+            const file = fileInput.files[0];
+            if (!file) {
+                showMessage("Please select a file first!", "Choose or drop a file above before running an action.", "status-warning", "info");
+                return null;
+            }
+            return file;
+        }
+
+        async function parseJsonResponse(response) {
+            const contentType = response.headers.get("content-type") || "";
+            if (!contentType.includes("application/json")) {
+                throw new Error("API_UNAVAILABLE");
+            }
+            return response.json();
+        }
+
+        async function generateHash() {
+            const file = getSelectedFile();
+            if (!file) return;
+
+            const hash = await calculateSha256(file);
+            showMessage("Hash Generated Successfully!", "Calculated client-side using Web Crypto SHA-256.", "status-unchanged", "unchanged");
+            renderDetailsCard(file, [
+                { label: "SHA-256 Hash", value: hash }
+            ]);
+        }
+
+        async function saveAsOriginal() {
+            const file = getSelectedFile();
+            if (!file) return;
+
+            try {
+                const hash = await calculateSha256(file);
+                const response = await fetch("/api/save-original", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        fileName: file.name,
+                        fileSize: file.size,
+                        hash
+                    })
+                });
+
+                const data = await parseJsonResponse(response);
+                if (!response.ok) {
+                    showMessage(data.error || "Failed to save original hash.", "Please check your file and try again.", "status-modified", "modified");
+                    return;
+                }
+
+                showMessage("Original Hash Saved Successfully!", "This SHA-256 fingerprint is now stored securely on the server.", "status-info", "unchanged");
+                renderDetailsCard(file, [
+                    { label: "Stored Original SHA-256 Hash", value: data.hash }
+                ]);
+            } catch (err) {
+                if (err.message === "API_UNAVAILABLE") {
+                    showMessage("Verification API not found at this URL", "Please open http://127.0.0.1:3001 or restart node server.js on port 3000.", "status-modified", "modified");
+                } else {
+                    showMessage("Unable to reach the server", "Please make sure server.js is running.", "status-modified", "modified");
+                }
+            }
+        }
+
+        async function verifyFile() {
+            const file = getSelectedFile();
+            if (!file) return;
+
+            try {
+                const newHash = await calculateSha256(file);
+                const response = await fetch("/api/verify", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        fileName: file.name,
+                        hash: newHash
+                    })
+                });
+
+                const data = await parseJsonResponse(response);
+                if (!response.ok) {
+                    showMessage(data.error || "Verification failed.", "Please try again.", "status-modified", "modified");
+                    return;
+                }
+
+                if (data.status === "unchanged") {
+                    showMessage("File Unchanged", "Both SHA-256 hashes match. No tampering or modification detected.", "status-unchanged", "unchanged");
+                    renderDetailsCard(file, [
+                        { label: "Original SHA-256 Hash (Stored on Server)", value: data.originalHash },
+                        { label: "Uploaded File SHA-256 Hash (Calculated)", value: data.newHash }
+                    ]);
+                } else if (data.status === "modified") {
+                    showMessage("File Modified", "The calculated SHA-256 hash differs from the stored original hash.", "status-modified", "modified");
+                    renderDetailsCard(file, [
+                        { label: "Original SHA-256 Hash (Stored on Server)", value: data.originalHash },
+                        { label: "Uploaded File SHA-256 Hash (Calculated)", value: data.newHash }
+                    ]);
+                } else {
+                    showMessage("Original file not registered", "Click \"Save as Original\" first to register this file's baseline hash.", "status-warning", "info");
+                    renderDetailsCard(file, [
+                        { label: "Original SHA-256 Hash (Stored on Server)", value: "Not registered yet", allowCopy: false },
+                        { label: "Uploaded File SHA-256 Hash (Calculated)", value: data.newHash }
+                    ]);
+                }
+            } catch (err) {
+                if (err.message === "API_UNAVAILABLE") {
+                    showMessage("Verification API not found at this URL", "Please open http://127.0.0.1:3001 or restart node server.js on port 3000.", "status-modified", "modified");
+                } else {
+                    showMessage("Unable to reach the server", "Please make sure server.js is running.", "status-modified", "modified");
+                }
+            }
+        }
+
+        generateBtn.addEventListener("click", generateHash);
+        saveOriginalBtn.addEventListener("click", saveAsOriginal);
+        verifyBtn.addEventListener("click", verifyFile);
+    </script>
 </body>
 </html>
-
