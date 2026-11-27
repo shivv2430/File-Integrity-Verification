@@ -1,0 +1,5 @@
+===== FILE INTEGRITY REPORT =====
+MODIFIED: files/employee.txt
+MISSING: files/project.txt
+UNCHANGED: files/sample.txt
+===== VERIFICATION COMPLETE =====

@@ -1,0 +1,102 @@
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Integrity Checker</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            text-align: center;
+            padding: 50px 15px;
+        }
+
+        .container {
+            background: white;
+            max-width: 600px;
+            margin: auto;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1 { color: #1e3a8a; }
+
+        input { margin: 20px; }
+
+        button {
+            background: #2563eb;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        #result {
+            margin-top: 20px;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+
+    <h1>File Integrity Verification</h1>
+    <p>Cybersecurity Project using SHA-256</p>
+
+    <h3>Upload Your File</h3>
+
+    <input type="file" id="fileInput">
+
+    <br>
+
+    <button onclick="generateHash()">
+        Generate SHA-256 Hash
+    </button>
+
+    <div id="result"></div>
+
+</div>
+
+<script>
+async function generateHash() {
+
+    const file = document.getElementById("fileInput").files[0];
+    const result = document.getElementById("result");
+
+    if (!file) {
+        result.innerHTML = "Please select a file first!";
+        return;
+    }
+
+    const buffer = await file.arrayBuffer();
+
+    const hashBuffer = await crypto.subtle.digest(
+        "SHA-256", buffer
+    );
+
+    const hashArray = Array.from(new Uint8Array(hashBuffer));
+
+    const hash = hashArray.map(
+        byte => byte.toString(16).padStart(2, "0")
+    ).join("");
+
+    result.innerHTML = `
+        <h3>File Details</h3>
+        <p><b>Name:</b> ${file.name}</p>
+        <p><b>Size:</b> ${file.size} bytes</p>
+        <p><b>SHA-256 Hash:</b></p>
+        <p>${hash}</p>
+        <h3 style="color:green">Hash Generated Successfully!</h3>
+    `;
+}
+</script>
+
+</body>
+</html>
+
